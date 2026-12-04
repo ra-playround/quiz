@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz No. 4 - Web Systems and Technology</title>
+  <link rel="stylesheet" href="style.css">
+  
+</head>
+<body>
+
+  <!-- TOP HEADER BAR -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">&lt;/&gt;</div>
+        <div>
+          <span class="brand-subtitle">Web Systems and Technology</span>
+          <h1 class="brand-title">Quiz No. 4</h1>
+        </div>
+      </div>
+
+      <!-- LIVE STUDENT & PROGRESS HUD -->
+      <div id="hudContainer" class="hud-container hidden">
+        <div class="hud-student">
+          <div id="hudName" class="hud-name">Student Name</div>
+          <div id="hudSection" class="hud-section">Year &amp; Section</div>
+        </div>
+        <div class="hud-progress-box">
+          <span class="hud-progress-label">Progress</span>
+          <span id="hudProgress" class="hud-progress-val">0 / 20</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="main-wrapper">
+
+    <!-- ==================== 1. START / REGISTRATION SCREEN ==================== -->
+    <section id="startScreen" class="start-wrapper animate-pop">
+      <div class="card">
+        <div class="pill-badge">
+          <span>Official Assessment</span>
+          <span>•</span>
+          <span>20-Item Evaluation</span>
+        </div>
+
+        <h2 class="page-heading">Quiz No. 4 - Web Systems and Technology</h2>
+        <p class="page-desc">
+          Enter your student details to open the assessment board across <strong>all 5 categories</strong> (25 total tasks available) and answer at least <strong>20 items</strong> covering PHP basics, variables, data types, operators, functions, and SQL CRUD.
+        </p>
+
+        <form id="startForm">
+          <div class="form-group-row">
+            <div>
+              <label for="inputFullName" class="form-label">
+                Full Name <span class="req-star">*</span>
+              </label>
+              <input
+                type="text"
+                id="inputFullName"
+                required
+                placeholder="e.g., Dela Cruz, Juan M."
+                class="text-input"
+              />
+            </div>
+
+            <div>
+              <label for="inputYearSection" class="form-label">
+                Year and Section <span class="req-star">*</span>
+              </label>
+              <input
+                type="text"
+                id="inputYearSection"
+                required
+                placeholder="e.g., BSIT 1-A"
+                class="text-input"
+              />
+            </div>
+          </div>
+
+          <button type="submit" class="primary-btn">
+            Start Quiz No. 4 (20 Items) →
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ALL CATEGORIES BOARD ==================== -->
+    <section id="boardScreen" class="hidden animate-pop">
+      <div class="board-banner">
+        <div>
+          <span class="stage-tag">Multiple Choice Board • All Categories</span>
+          <h2 class="board-title">Select Task Numbers (1–5) Across All Categories</h2>
+          <p class="board-sub">
+            Pick any available numbered task from any category. Complete <strong>20 items</strong> to view your final score and review.
+          </p>
+          <span class="lock-rule-note">⚠ Rule: Once you open a task, you cannot exit or switch to another question until it is answered or time expires.</span>
+        </div>
+        <div class="remaining-box">
+          <span class="remaining-label">Remaining Items</span>
+          <span id="remainingCount" class="remaining-val">20 Items</span>
+        </div>
+      </div>
+
+      <div id="categoriesBoardGrid" class="board-grid"></div>
+    </section>
+
+    <!-- ==================== 3. FINAL SCORE & REVIEW SCREEN ==================== -->
+    <section id="resultScreen" class="result-wrapper hidden animate-pop">
+      <div class="card">
+        <div class="pill-badge">
+          Quiz No. 4 - Web Systems and Technology
+        </div>
+
+        <div class="result-header">
+          <div>
+            <h2 class="page-heading" style="font-size:28px; margin-bottom:0;">Official Assessment Summary</h2>
+            <div class="student-meta">
+              <p><span>Full Name:</span> <strong id="resFullName" style="color:#ffffff;">—</strong></p>
+              <p><span>Year and Section:</span> <strong id="resYearSection" class="text-indigo">—</strong></p>
+            </div>
+          </div>
+
+          <!-- Score Card + Beside-Score Download Button -->
+          <div class="score-action-group">
+            <div class="score-cards-grid">
+              <div class="score-mini-card total">
+                <span class="score-mini-label">Final Score</span>
+                <span id="resTotalScore" class="score-mini-val text-emerald">0/20</span>
+              </div>
+            </div>
+            <button type="button" onclick="openScoreCardDialog()" class="beside-score-btn">
+              Download Result
+            </button>
+          </div>
+        </div>
+
+        <!-- Multiple Choice Review -->
+        <div style="padding-top:20px; border-top:1px solid var(--border-subtle);">
+          <h3 class="section-heading text-indigo">Answers Review (20 Items)</h3>
+          <div id="resMcBreakdown"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== DOWNLOADABLE SCORE CARD DIALOG ==================== -->
+  <div id="scoreCardDialog" class="score-dialog-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cardHeadingText">
+    <div class="score-dialog-shell animate-pop">
+      <div id="scoreCardVisual" class="score-card-preview">
+        <div class="score-card-avatar">
+          <img
+            id="scoreCardAvatarImg"
+            src="icons/Group51.png"
+            alt="Student Avatar"
+            style="width:92px; height:78px; object-fit:contain; display:block;"
+          />
+        </div>
+
+        <h3 id="cardHeadingText" class="score-card-heading">Lesson 4</h3>
+        <p class="score-card-sub">Quiz No. 4</p>
+
+        <div class="score-card-raw-label">Raw Score</div>
+        <div class="score-card-score-row">
+          <span id="cardEarnedScore" class="score-card-earned">0</span>
+          <span class="score-card-slash">/</span>
+          <span id="cardTotalScore" class="score-card-total">20</span>
+        </div>
+        <div id="cardDateText" class="score-card-date">DECEMBER 1, 2026</div>
+
+        <div class="score-card-divider"></div>
+
+        <div class="score-card-field">
+          <span class="score-card-field-label">Full Name</span>
+          <span id="cardFullName" class="score-card-field-value">—</span>
+        </div>
+
+        <div class="score-card-field">
+          <span class="score-card-field-label">Year &amp; Section</span>
+          <span id="cardYearSection" class="score-card-field-value">—</span>
+        </div>
+      </div>
+
+      <div class="score-dialog-actions">
+        <button type="button" onclick="downloadScoreCardImage()" class="score-dialog-btn score-dialog-download">
+          Download Image
+        </button>
+        <button type="button" onclick="closeScoreCardDialog()" class="score-dialog-btn score-dialog-close">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MANDATORY QUESTION / TASK MODAL ==================== -->
+  <div id="questionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalQuestionText">
+    <div class="modal-dialog animate-pop">
+      <div class="modal-header">
+        <div class="modal-cat-info">
+          <span id="modalCatIcon" style="font-size:24px;">🧩</span>
+          <div>
+            <span id="modalCatName" class="stage-tag">Category</span>
+            <span style="color:#475569; margin:0 6px;">•</span>
+            <span id="modalTaskNum" style="font-size:12px; font-weight:700; color:#cbd5e1;">Task #1</span>
+          </div>
+        </div>
+        <div class="modal-timer-box">
+          <span style="font-size:10px; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Time</span>
+          <span id="modalTimerText" class="modal-timer-val">30s</span>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="lock-banner">
+          <span>🔒</span>
+          <span>Question Locked: You must answer this question before returning to the board. Switching tasks is disabled.</span>
+        </div>
+
+        <h3 id="modalQuestionText" class="modal-question"></h3>
+
+        <div id="modalCodeWrapper" class="modal-code-box hidden">
+          <div class="code-box-title">Code Snippet</div>
+          <pre id="modalCodeBlock"></pre>
+        </div>
+
+        <div id="modalChoicesGrid" class="choices-list"></div>
+      </div>
+
+      <div class="modal-footer">
+        <span>Item <strong id="modalItemCounter" style="color:#ffffff;">1</strong> of 20 (Running score hidden)</span>
+        <span>Mandatory response required</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    Quiz No. 4 - Web Systems and Technology • Interactive Assessment
+  </footer>
+
+  <!-- ==================== GAME DATA & LOGIC ==================== -->
+  <script>
+    function q(question, tag, choices, answer, code, explanation) {
+      return { question, tag, choices, answer, code, explanation };
+    }
+
+    const levels = [
+      {
+        id: 0,
+        name: "PHP Basics &amp; Vars",
+        icon: "🧩",
+        color: "purple",
+        desc: "PHP tags, output statements, and variable syntax.",
+        difficulty: "Beginner",
+        time: 30,
+        questions: [
+          q("Which tags properly enclose standard PHP code?", "syntax", ["&lt;script php&gt;...&lt;/script&gt;", "&lt;?php ... ?&gt;", "&lt;php&gt; ... &lt;/php&gt;", "&lt;% ... %&gt;"], 1, "&lt;?php\n  echo &quot;Hello Web Systems&quot;;\n?&gt;", "PHP code blocks start with &lt;?php and end with ?&gt;."),
+          q("Which variable name is valid in PHP?", "syntax", ["$2ndItem", "$user-name", "$_userScore", "$@total"], 2, "", "PHP variables start with $ followed by a letter or underscore, and cannot start with a digit or contain hyphens."),
+          q("What is displayed in the browser when this script runs?", "output", ["BSIT 2A", "$course", "course", "Parse error"], 0, "&lt;?php\n  $course = &quot;BSIT 2A&quot;;\n  echo $course;\n?&gt;", "echo outputs the value stored inside the $course variable."),
+          q("Which statement defines a constant named TAX_RATE with value 0.12?", "syntax", ["$TAX_RATE = 0.12;", "const TAX_RATE = 0.12;", "var TAX_RATE = 0.12;", "let TAX_RATE = 0.12;"], 1, "", "Constants in PHP can be declared with const TAX_RATE = 0.12; or define(&quot;TAX_RATE&quot;, 0.12); without a leading $ on const."),
+          q("What happens if you use an undeclared variable $count in PHP?", "debug", ["Fatal crash that stops the server", "It automatically becomes 100", "It triggers a warning/notice and evaluates as null/empty in expressions", "PHP converts it into an SQL query"], 2, "&lt;?php\n  echo $count + 5;\n?&gt;", "Referencing an unassigned variable triggers a warning/notice and defaults to null (0 in arithmetic).")
+        ]
+      },
+      {
+        id: 1,
+        name: "Data Types Lab",
+        icon: "🧬",
+        color: "gold",
+        desc: "Strings, numbers, booleans, arrays, and type inspection.",
+        difficulty: "Beginner+",
+        time: 35,
+        questions: [
+          q("Which PHP function displays both the data type and value of a variable?", "syntax", ["typeof()", "var_dump()", "console.log()", "type_of()"], 1, "&lt;?php\n  $qty = 25;\n  var_dump($qty);\n?&gt;", "var_dump() prints structured information including the data type and value (e.g., int(25))."),
+          q("What is the data type of $price?", "output", ["integer", "string", "float", "boolean"], 2, "&lt;?php\n  $price = 199.75;\n?&gt;", "Numbers with a decimal point in PHP are stored as float (floating-point numbers)."),
+          q("Which value is a PHP boolean?", "syntax", ["&quot;false&quot;", "false", "&quot;true&quot;", "&quot;0&quot;"], 1, "", "Boolean literals in PHP are case-insensitive keywords true and false without quotes."),
+          q("What is the result of this expression due to PHP type juggling?", "output", ["155", "20", "15 + 5", "Error"], 1, "&lt;?php\n  $x = &quot;15&quot;;\n  $y = 5;\n  echo $x + $y;\n?&gt;", "The + operator is arithmetic, so PHP converts the numeric string &quot;15&quot; to integer 15 and adds 5."),
+          q("Which expression creates an indexed array in PHP?", "syntax", ["$items = (&quot;Pen&quot;, &quot;Book&quot;);", "$items = [&quot;Pen&quot;, &quot;Book&quot;];", "$items = {&quot;Pen&quot;, &quot;Book&quot;};", "$items = &lt;&quot;Pen&quot;, &quot;Book&quot;&gt;;"], 1, "", "Square brackets [...] are the standard short array syntax in modern PHP.")
+        ]
+      },
+      {
+        id: 2,
+        name: "Operator Arena",
+        icon: "⚡",
+        color: "pink",
+        desc: "String concatenation, arithmetic, comparison, and logical operators.",
+        difficulty: "Intermediate",
+        time: 40,
+        questions: [
+          q("Which operator joins (concatenates) two strings in PHP?", "syntax", ["+", ".", "&amp;", "~"], 1, "&lt;?php\n  $greeting = &quot;Hi, &quot; . &quot;Ana&quot;;\n?&gt;", "In PHP, the dot (.) operator concatenates strings, while + is for addition."),
+          q("What does this expression evaluate to?", "output", ["11", "16", "21", "10"], 0, "&lt;?php\n  echo 5 + 2 * 3;\n?&gt;", "Multiplication (*) has higher precedence than addition (+), so 2 * 3 = 6, plus 5 = 11."),
+          q("Which operator checks if two values are equal AND of the same data type?", "syntax", ["==", "=", "===", "!="], 2, "", "Identical (===) compares both value and data type without type coercion."),
+          q("What is the output of this logical expression?", "output", ["1 (true)", "Empty / false", "NULL", "Syntax error"], 1, "&lt;?php\n  $hasAccount = true;\n  $isVerified = false;\n  var_dump($hasAccount &amp;&amp; $isVerified);\n?&gt;", "Logical AND (&amp;&amp;) returns true only when both operands are true; here $isVerified is false."),
+          q("What does 10 % 3 evaluate to in PHP?", "output", ["3", "1", "0", "3.33"], 1, "&lt;?php\n  echo 10 % 3;\n?&gt;", "The modulo operator (%) returns the remainder after division: 10 divided by 3 leaves a remainder of 1.")
+        ]
+      },
+      {
+        id: 3,
+        name: "Function Forge",
+        icon: "⚙️",
+        color: "cyan",
+        desc: "Defining functions, parameters, arguments, and return values.",
+        difficulty: "Intermediate",
+        time: 40,
+        questions: [
+          q("Which keyword is used to send a value back from a PHP function?", "syntax", ["send", "output", "return", "yield_back"], 2, "&lt;?php\n  function square($n) {\n    return $n * $n;\n  }\n?&gt;", "return exits the function and passes the computed value back to the caller."),
+          q("What will this function call output?", "output", ["7", "12", "34", "Error"], 1, "&lt;?php\n  function add($a, $b) {\n    return $a + $b;\n  }\n  echo add(4, 8);\n?&gt;", "Arguments 4 and 8 are passed into $a and $b, returning 12."),
+          q("What happens when greet() is called with no arguments?", "output", ["Hello, Guest!", "Hello, !", "Fatal error", "NULL"], 0, "&lt;?php\n  function greet($name = &quot;Guest&quot;) {\n    return &quot;Hello, &quot; . $name . &quot;!&quot;;\n  }\n  echo greet();\n?&gt;", "Because $name has a default value of &quot;Guest&quot;, calling greet() without arguments uses &quot;Guest&quot;."),
+          q("Why does this function fail to access $tax outside its scope?", "debug", ["Variables inside functions cannot be named $tax", "Local scope inside a function does not automatically see global variables", "Functions cannot use arithmetic operators", "echo cannot be used with variables"], 1, "&lt;?php\n  $tax = 0.12;\n  function computeTax() {\n    return $tax * 100;\n  }\n?&gt;", "Variables declared outside a function are in global scope unless passed as parameters or accessed via global/$GLOBALS."),
+          q("Which statement correctly calls a function named formatPrice with argument 450?", "syntax", ["call formatPrice(450);", "formatPrice(450);", "function formatPrice(450);", "$formatPrice(450);"], 1, "", "A user-defined function is invoked by writing its name followed by parentheses containing its arguments.")
+        ]
+      },
+      {
+        id: 4,
+        name: "SQL CRUD Vault",
+        icon: "🗄️",
+        color: "purple",
+        desc: "INSERT, SELECT, UPDATE, and DELETE statements in SQL.",
+        difficulty: "Advanced",
+        time: 45,
+        questions: [
+          q("Which SQL statement adds a new record into the products table (CRUD: Create)?", "syntax", ["ADD RECORD INTO products ...", "INSERT INTO products (name, price) VALUES (&quot;Mouse&quot;, 150);", "NEW ROW products (&quot;Mouse&quot;, 150);", "APPEND products VALUES (&quot;Mouse&quot;, 150);"], 1, "", "INSERT INTO specifies the target table, columns, and VALUES to insert a new row."),
+          q("Which SQL query retrieves only the name and price of products with price &gt; 200 (CRUD: Read)?", "syntax", ["GET name, price FROM products WHERE price &gt; 200;", "SELECT name, price FROM products WHERE price &gt; 200;", "READ name, price FROM products IF price &gt; 200;", "SHOW name, price FROM products HAVING price &gt; 200;"], 1, "", "SELECT chooses the columns and WHERE filters rows matching price &gt; 200."),
+          q("What is the major risk of running UPDATE products SET price = 0; without a WHERE clause?", "debug", ["It deletes the entire products table", "It updates the price of every row in the products table to 0", "It throws a syntax error because WHERE is mandatory", "It only updates the first row"], 1, "UPDATE products SET price = 0;", "Without a WHERE clause, UPDATE modifies all existing records in the table."),
+          q("Which SQL statement removes the product whose id is 8 (CRUD: Delete)?", "syntax", ["REMOVE FROM products WHERE id = 8;", "DELETE ROW id = 8 FROM products;", "DELETE FROM products WHERE id = 8;", "DROP id = 8 FROM products;"], 2, "", "DELETE FROM &lt;table&gt; WHERE &lt;condition&gt; removes specific matching rows; DROP TABLE deletes the table structure."),
+          q("Which clause sorts SELECT results from lowest to highest price?", "syntax", ["SORT BY price ASC", "ORDER BY price ASC", "GROUP BY price LOW", "ARRANGE price UP"], 1, "SELECT * FROM products ORDER BY price ASC;", "ORDER BY sorts query results, with ASC specifying ascending order (lowest to highest).")
+        ]
+      }
+    ];
+
+    const colorClassMap = {
+      purple: { badge: "badge-purple", border: "border-purple", tile: "tile-purple" },
+      gold: { badge: "badge-gold", border: "border-gold", tile: "tile-gold" },
+      pink: { badge: "badge-pink", border: "border-pink", tile: "tile-pink" },
+      cyan: { badge: "badge-cyan", border: "border-cyan", tile: "tile-cyan" }
+    };
+
+    // STATE
+    const MAX_MC_ITEMS = 20;
+    const STORAGE_KEY = "quiz4_wst_20items_allcats_v1";
+    const AVATAR_SRC = "image/Group51.png";
+    let studentInfo = { fullName: "", yearSection: "" };
+    let openedTiles = {};
+    let recordedMcAnswers = [];
+    let activeTask = null;
+    let timerInterval = null;
+    let timeRemaining = 30;
+    let isLocked = false;
+
+    function saveQuizState() {
+      try {
+        const payload = {
+          studentInfo,
+          openedTiles,
+          recordedMcAnswers,
+          activeTask,
+          timeRemaining
+        };
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function restoreQuizState() {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        if (!saved || !saved.studentInfo || !saved.studentInfo.fullName) return false;
+
+        studentInfo = saved.studentInfo;
+        activateAssessmentRestrictions();
+        openedTiles = saved.openedTiles || {};
+        recordedMcAnswers = saved.recordedMcAnswers || [];
+        activeTask = saved.activeTask || null;
+        timeRemaining = typeof saved.timeRemaining === "number" ? saved.timeRemaining : 30;
+
+        document.getElementById("startScreen").classList.add("hidden");
+
+        if (recordedMcAnswers.length >= MAX_MC_ITEMS) {
+          revealFinalResults(false);
+          return true;
+        }
+
+        document.getElementById("hudName").textContent = studentInfo.fullName;
+        document.getElementById("hudSection").textContent = studentInfo.yearSection;
+        updateHudProgress();
+        document.getElementById("hudContainer").classList.remove("hidden");
+        document.getElementById("boardScreen").classList.remove("hidden");
+        renderGameBoard();
+
+        if (activeTask) {
+          openTaskModal(activeTask.levelId, activeTask.qIndex, timeRemaining);
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // ASSESSMENT RESTRICTIONS
+    // These browser-side controls discourage common ways of leaving or copying
+    // the assessment. Browsers cannot reliably block OS-level shortcuts such
+    // as Alt+Tab, nor can JavaScript make a page tamper-proof.
+    let assessmentActive = false;
+    let tabSwitchWarningShown = false;
+
+    function activateAssessmentRestrictions() {
+      assessmentActive = true;
+      document.body.classList.add("assessment-active");
+    }
+
+    function deactivateAssessmentRestrictions() {
+      assessmentActive = false;
+      document.body.classList.remove("assessment-active");
+    }
+
+    // Disable the context menu while the assessment is active.
+    document.addEventListener("contextmenu", (e) => {
+      if (!assessmentActive) return;
+      e.preventDefault();
+    });
+
+    // Disable copy, cut, paste, and drag-copy while the assessment is active.
+    ["copy", "cut", "paste", "dragstart"].forEach((eventName) => {
+      document.addEventListener(eventName, (e) => {
+        if (!assessmentActive) return;
+        e.preventDefault();
+      });
+    });
+
+    // Block common browser shortcuts used to copy, paste, print, save,
+    // view source, open developer tools, or reload the page.
+    document.addEventListener("keydown", (e) => {
+      if (!assessmentActive) return;
+
+      const key = (e.key || "").toLowerCase();
+      const modifier = e.ctrlKey || e.metaKey;
+      const blockedCombo =
+        (modifier && ["c", "v", "x", "a", "s", "p", "u", "r"].includes(key)) ||
+        (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(key)) ||
+        key === "f5" ||
+        (e.altKey && key === "arrowleft") ||
+        (e.altKey && key === "arrowright");
+
+      if (blockedCombo) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+
+    // Ask for confirmation before leaving/reloading during the assessment.
+    // This is a browser warning, not an absolute reload lock.
+    window.addEventListener("beforeunload", (e) => {
+      if (!assessmentActive) return;
+      e.preventDefault();
+      e.returnValue = "";
+    });
+
+    // Alt+Tab is controlled by the operating system and cannot be blocked by
+    // a webpage. Detect when the assessment tab is hidden and warn on return.
+    document.addEventListener("visibilitychange", () => {
+      if (!assessmentActive || !document.hidden) return;
+
+      if (activeTask) {
+        // If a timed question is open, leaving the tab ends that question.
+        clearInterval(timerInterval);
+        recordUserChoice(-1);
+      }
+      tabSwitchWarningShown = true;
+    });
+
+    window.addEventListener("focus", () => {
+      if (!assessmentActive || !tabSwitchWarningShown) return;
+      tabSwitchWarningShown = false;
+      window.alert("Please remain on the assessment page. Switching tabs or applications is not allowed during the quiz.");
+    });
+
+    // Prevent Escape key from closing the mandatory question modal
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (activeTask) {
+          e.preventDefault();
+          e.stopPropagation();
+        } else {
+          closeScoreCardDialog();
+        }
+      }
+    });
+
+    // START QUIZ SUBMISSION
+    document.getElementById("startForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fullName = document.getElementById("inputFullName").value.trim();
+      const yearSection = document.getElementById("inputYearSection").value.trim();
+
+      if (!fullName || !yearSection) return;
+
+      studentInfo = { fullName, yearSection };
+      activateAssessmentRestrictions();
+      openedTiles = {};
+      recordedMcAnswers = [];
+      activeTask = null;
+
+      document.getElementById("hudName").textContent = studentInfo.fullName;
+      document.getElementById("hudSection").textContent = studentInfo.yearSection;
+      updateHudProgress();
+      document.getElementById("hudContainer").classList.remove("hidden");
+
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("boardScreen").classList.remove("hidden");
+
+      renderGameBoard();
+      saveQuizState();
+    });
+
+    function updateHudProgress() {
+      const count = recordedMcAnswers.length;
+      document.getElementById("hudProgress").textContent = `${count} / ${MAX_MC_ITEMS}`;
+      document.getElementById("remainingCount").textContent = `${Math.max(0, MAX_MC_ITEMS - count)} Items`;
+    }
+
+    // RENDER GAME BOARD (ALL CATEGORIES + NUMBERED TASKS 1-5)
+    function renderGameBoard() {
+      const boardGrid = document.getElementById("categoriesBoardGrid");
+      const hasActiveQuestion = Boolean(activeTask);
+
+      boardGrid.innerHTML = levels.map(lvl => {
+        const style = colorClassMap[lvl.color] || colorClassMap.purple;
+        const tilesHtml = lvl.questions.map((questionItem, qIdx) => {
+          const tileKey = `${lvl.id}-${qIdx}`;
+          const isOpened = Boolean(openedTiles[tileKey]);
+          const isCurrentlyLockedTask = activeTask && activeTask.levelId === lvl.id && activeTask.qIndex === qIdx;
+          const isDisabled = isOpened || hasActiveQuestion;
+          const numberLabel = qIdx + 1;
+
+          let statusLabel = "Open";
+          let taskText = `Task #${numberLabel}`;
+          if (isOpened) {
+            statusLabel = "✓ Done";
+            taskText = "Recorded";
+          } else if (isCurrentlyLockedTask) {
+            statusLabel = "In Progress";
+            taskText = `Task #${numberLabel} (Locked)`;
+          }
+
+          return `
+            <button
+              type="button"
+              ${isDisabled ? "disabled" : ""}
+              onclick="openTaskModal(${lvl.id}, ${qIdx})"
+              class="tile-btn ${style.tile}"
+            >
+              <span class="tile-left">
+                <span class="tile-num">${numberLabel}</span>
+                <span class="tile-label">${taskText}</span>
+              </span>
+              <span class="tile-status">${statusLabel}</span>
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <div class="cat-column ${style.border}">
+            <div class="col-header">
+              <div class="col-header-top">
+                <span class="col-icon">${lvl.icon}</span>
+                <span class="diff-badge ${style.badge}">
+                  ${lvl.difficulty} • ${lvl.time}s
+                </span>
+              </div>
+              <h3 class="col-title">${lvl.name}</h3>
+              <p class="col-desc">${lvl.desc}</p>
+            </div>
+            <div class="tiles-stack">${tilesHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // MODAL (MANDATORY ONCE OPENED)
+    function openTaskModal(levelId, qIndex, customSeconds = null) {
+      if (recordedMcAnswers.length >= MAX_MC_ITEMS) return;
+      if (activeTask && (activeTask.levelId !== levelId || activeTask.qIndex !== qIndex) && customSeconds === null) {
+        return;
+      }
+
+      const tileKey = `${levelId}-${qIndex}`;
+      if (openedTiles[tileKey]) return;
+
+      const lvl = levels.find(l => l.id === levelId);
+      const item = lvl.questions[qIndex];
+
+      activeTask = { levelId, qIndex };
+      isLocked = false;
+
+      renderGameBoard();
+
+      document.getElementById("modalCatIcon").textContent = lvl.icon;
+      document.getElementById("modalCatName").textContent = decodeHtmlEntities(lvl.name);
+      document.getElementById("modalTaskNum").textContent = `Number #${qIndex + 1}`;
+      document.getElementById("modalQuestionText").innerHTML = item.question;
+      document.getElementById("modalItemCounter").textContent = recordedMcAnswers.length + 1;
+
+      const codeWrapper = document.getElementById("modalCodeWrapper");
+      const codeBlock = document.getElementById("modalCodeBlock");
+      if (item.code && item.code.trim() !== "") {
+        codeBlock.innerHTML = item.code;
+        codeWrapper.classList.remove("hidden");
+      } else {
+        codeBlock.textContent = "";
+        codeWrapper.classList.add("hidden");
+      }
+
+      const letters = ["A", "B", "C", "D"];
+      const choicesGrid = document.getElementById("modalChoicesGrid");
+      choicesGrid.innerHTML = item.choices.map((choiceText, idx) => `
+        <button
+          type="button"
+          onclick="recordUserChoice(${idx})"
+          class="choice-btn"
+        >
+          <span class="choice-letter">${letters[idx]}</span>
+          <span style="word-break:break-word;">${choiceText}</span>
+        </button>
+      `).join("");
+
+      document.getElementById("questionModal").classList.remove("hidden");
+
+      const initialTime = customSeconds !== null ? customSeconds : lvl.time;
+      startTaskTimer(initialTime);
+      saveQuizState();
+    }
+
+    function startTaskTimer(seconds) {
+      clearInterval(timerInterval);
+      timeRemaining = seconds;
+      updateTimerDisplay();
+
+      timerInterval = setInterval(() => {
+        timeRemaining--;
+        updateTimerDisplay();
+        saveQuizState();
+        if (timeRemaining <= 0) {
+          clearInterval(timerInterval);
+          recordUserChoice(-1);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const timerEl = document.getElementById("modalTimerText");
+      timerEl.textContent = `${Math.max(0, timeRemaining)}s`;
+      if (timeRemaining <= 5) {
+        timerEl.classList.add("urgent");
+      } else {
+        timerEl.classList.remove("urgent");
+      }
+    }
+
+    function recordUserChoice(selectedIndex) {
+      if (isLocked || !activeTask) return;
+      isLocked = true;
+      clearInterval(timerInterval);
+
+      const { levelId, qIndex } = activeTask;
+      const lvl = levels.find(l => l.id === levelId);
+      const item = lvl.questions[qIndex];
+      const tileKey = `${levelId}-${qIndex}`;
+
+      openedTiles[tileKey] = true;
+      const isCorrect = selectedIndex === item.answer;
+
+      recordedMcAnswers.push({
+        itemNumber: recordedMcAnswers.length + 1,
+        categoryName: decodeHtmlEntities(lvl.name),
+        categoryIcon: lvl.icon,
+        taskNumber: qIndex + 1,
+        question: item.question,
+        code: item.code,
+        choices: item.choices,
+        selectedIndex: selectedIndex,
+        correctIndex: item.answer,
+        isCorrect: isCorrect,
+        explanation: item.explanation
+      });
+
+      activeTask = null;
+      document.getElementById("questionModal").classList.add("hidden");
+
+      updateHudProgress();
+      saveQuizState();
+
+      if (recordedMcAnswers.length >= MAX_MC_ITEMS) {
+        document.getElementById("boardScreen").classList.add("hidden");
+        document.getElementById("hudContainer").classList.add("hidden");
+        revealFinalResults(true);
+      } else {
+        renderGameBoard();
+      }
+    }
+
+    // FINAL SCORE REVEAL SCREEN
+    function revealFinalResults(shouldScroll = true) {
+      deactivateAssessmentRestrictions();
+      document.getElementById("boardScreen").classList.add("hidden");
+      document.getElementById("hudContainer").classList.add("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+
+      const mcScore = recordedMcAnswers.filter(r => r.isCorrect).length;
+
+      document.getElementById("resFullName").textContent = studentInfo.fullName;
+      document.getElementById("resYearSection").textContent = studentInfo.yearSection;
+      document.getElementById("resTotalScore").textContent = `${mcScore}/${MAX_MC_ITEMS}`;
+
+      const letters = ["A", "B", "C", "D"];
+      const mcDiv = document.getElementById("resMcBreakdown");
+      mcDiv.innerHTML = recordedMcAnswers.map(rec => {
+        const userChoiceLabel = rec.selectedIndex >= 0
+          ? `${letters[rec.selectedIndex]}. ${rec.choices[rec.selectedIndex]}`
+          : "No answer (Time expired)";
+        const correctChoiceLabel = `${letters[rec.correctIndex]}. ${rec.choices[rec.correctIndex]}`;
+
+        return `
+          <div class="review-card ${rec.isCorrect ? "correct" : "incorrect"}">
+            <div class="review-top">
+              <span style="font-size:12px; font-weight:700; color:var(--text-muted);">
+                Item #${rec.itemNumber} • ${rec.categoryIcon} ${escapeHtml(rec.categoryName)} (Task #${rec.taskNumber})
+              </span>
+              <span class="status-pill ${rec.isCorrect ? "pass" : "fail"}">
+                ${rec.isCorrect ? "✓ Correct (1 pt)" : "✗ Incorrect (0 pt)"}
+              </span>
+            </div>
+            <p style="font-size:14px; font-weight:700; color:#ffffff; margin-bottom:8px;">${rec.question}</p>
+            ${rec.code ? `<div class="modal-code-box" style="padding:10px 12px;"><pre style="font-size:12px;">${rec.code}</pre></div>` : ""}
+            <div class="review-answers-grid">
+              <div class="ans-box">
+                <span class="ans-box-label">Your Answer</span>
+                <span class="${rec.isCorrect ? "text-emerald" : "text-rose"}" style="font-weight:700;">${userChoiceLabel}</span>
+              </div>
+              <div class="ans-box">
+                <span class="ans-box-label">Correct Answer</span>
+                <span class="text-emerald" style="font-weight:700;">${correctChoiceLabel}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      if (shouldScroll) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    // SCORE CARD DIALOG & IMAGE EXPORT
+    function getFormattedDateUpper() {
+      return new Date().toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+      }).toUpperCase();
+    }
+
+    function openScoreCardDialog() {
+      const mcScore = recordedMcAnswers.filter(r => r.isCorrect).length;
+      document.getElementById("cardEarnedScore").textContent = mcScore;
+      document.getElementById("cardTotalScore").textContent = MAX_MC_ITEMS;
+      document.getElementById("cardDateText").textContent = getFormattedDateUpper();
+      document.getElementById("cardFullName").textContent = studentInfo.fullName;
+      document.getElementById("cardYearSection").textContent = studentInfo.yearSection;
+      document.getElementById("scoreCardDialog").classList.remove("hidden");
+    }
+
+    function closeScoreCardDialog() {
+      document.getElementById("scoreCardDialog").classList.add("hidden");
+    }
+
+    function drawRoundedRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, width, height, radius);
+      ctx.closePath();
+    }
+
+    function drawFallbackAvatar(ctx, centerX, topY) {
+      ctx.save();
+      ctx.translate(centerX - 55, topY);
+      ctx.fillStyle = "#2e2a36";
+      ctx.beginPath();
+      ctx.arc(55, 28, 22, Math.PI, 0);
+      ctx.lineTo(82, 48);
+      ctx.lineTo(74, 48);
+      ctx.lineTo(70, 26);
+      ctx.lineTo(40, 26);
+      ctx.lineTo(36, 48);
+      ctx.lineTo(28, 48);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#8b3dff";
+      drawRoundedRect(ctx, 36, 52, 38, 12, 6);
+      ctx.fill();
+      ctx.fillStyle = "#fbd5c8";
+      drawRoundedRect(ctx, 36, 22, 38, 30, 14);
+      ctx.fill();
+      ctx.fillStyle = "#1f2937";
+      ctx.beginPath();
+      ctx.ellipse(48, 35, 3, 4.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(62, 35, 3, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#b4535a";
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(55, 42, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+      ctx.fillStyle = "#37353e";
+      drawRoundedRect(ctx, 28, 52, 54, 26, 5);
+      ctx.fill();
+      ctx.fillStyle = "#232228";
+      drawRoundedRect(ctx, 32, 56, 46, 18, 2.5);
+      ctx.fill();
+      ctx.fillStyle = "#8b3dff";
+      ctx.beginPath();
+      ctx.arc(55, 65, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#4b5563";
+      drawRoundedRect(ctx, 23, 78, 64, 4.5, 2.25);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function renderScoreCardCanvas(avatarImg) {
+      const mcScore = recordedMcAnswers.filter(r => r.isCorrect).length;
+      const dateStr = getFormattedDateUpper();
+      const fullName = studentInfo.fullName || "Student";
+      const yearSection = studentInfo.yearSection || "N/A";
+
+      const scale = 2;
+      const width = 440;
+      const height = 560;
+      const canvas = document.createElement("canvas");
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(scale, scale);
+
+      // Card background
+      ctx.fillStyle = "#f8f7fc";
+      drawRoundedRect(ctx, 0, 0, width, height, 32);
+      ctx.fill();
+
+      // Avatar from image/Group51.png (with fallback)
+      if (avatarImg && avatarImg.complete && avatarImg.naturalWidth > 0) {
+        const maxW = 104;
+        const maxH = 84;
+        const ratio = Math.min(maxW / avatarImg.naturalWidth, maxH / avatarImg.naturalHeight);
+        const drawW = avatarImg.naturalWidth * ratio;
+        const drawH = avatarImg.naturalHeight * ratio;
+        const drawX = (width - drawW) / 2;
+        const drawY = 24 + (maxH - drawH) / 2;
+        ctx.drawImage(avatarImg, drawX, drawY, drawW, drawH);
+      } else {
+        drawFallbackAvatar(ctx, width / 2, 24);
+      }
+
+      // Topic & Quiz title
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#8b3dff";
+      ctx.font = "800 34px system-ui, -apple-system, sans-serif";
+      ctx.fillText("PHP & SQL CRUD", width / 2, 152);
+
+      ctx.fillStyle = "#6b7280";
+      ctx.font = "500 17px system-ui, -apple-system, sans-serif";
+      ctx.fillText("Quiz No. 4", width / 2, 178);
+
+      // Raw Score label & value
+      ctx.fillStyle = "#6b7280";
+      ctx.font = "600 17px system-ui, -apple-system, sans-serif";
+      ctx.fillText("Raw Score", width / 2, 224);
+
+      const scoreText = `${mcScore}`;
+      const slashText = " / ";
+      const totalText = `${MAX_MC_ITEMS}`;
+      ctx.font = "800 58px system-ui, -apple-system, sans-serif";
+      const w1 = ctx.measureText(scoreText).width;
+      ctx.font = "400 36px system-ui, -apple-system, sans-serif";
+      const w2 = ctx.measureText(slashText).width;
+      ctx.font = "600 36px system-ui, -apple-system, sans-serif";
+      const w3 = ctx.measureText(totalText).width;
+      const startX = (width - (w1 + w2 + w3)) / 2;
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#8b3dff";
+      ctx.font = "800 58px system-ui, -apple-system, sans-serif";
+      ctx.fillText(scoreText, startX, 282);
+
+      ctx.fillStyle = "#9ca3af";
+      ctx.font = "400 36px system-ui, -apple-system, sans-serif";
+      ctx.fillText(slashText, startX + w1, 280);
+
+      ctx.fillStyle = "#6b7280";
+      ctx.font = "600 36px system-ui, -apple-system, sans-serif";
+      ctx.fillText(totalText, startX + w1 + w2, 280);
+
+      // Date
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#6b7280";
+      ctx.font = "700 12.5px system-ui, -apple-system, sans-serif";
+      ctx.fillText(dateStr, width / 2, 314);
+
+      // Divider
+      ctx.strokeStyle = "#e5e7eb";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(32, 342);
+      ctx.lineTo(width - 32, 342);
+      ctx.stroke();
+
+      // Full Name Box
+      ctx.fillStyle = "#ffffff";
+      drawRoundedRect(ctx, 32, 364, width - 64, 72, 14);
+      ctx.fill();
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#6b7280";
+      ctx.font = "600 13px system-ui, -apple-system, sans-serif";
+      ctx.fillText("Full Name", 50, 390);
+
+      ctx.fillStyle = "#8b3dff";
+      ctx.font = "700 18px system-ui, -apple-system, sans-serif";
+      ctx.fillText(fullName, 50, 418);
+
+      // Year & Section Box
+      ctx.fillStyle = "#ffffff";
+      drawRoundedRect(ctx, 32, 452, width - 64, 72, 14);
+      ctx.fill();
+
+      ctx.fillStyle = "#6b7280";
+      ctx.font = "600 13px system-ui, -apple-system, sans-serif";
+      ctx.fillText("Year & Section", 50, 478);
+
+      ctx.fillStyle = "#8b3dff";
+      ctx.font = "700 18px system-ui, -apple-system, sans-serif";
+      ctx.fillText(yearSection, 50, 506);
+
+      // Trigger PNG download
+      const safeName = fullName.replace(/[^a-z0-9]/gi, "_").replace(/_+/g, "_");
+      const link = document.createElement("a");
+      link.download = `Quiz4_ScoreCard_${safeName || "Student"}.png`;
+      link.href = canvas.toDataURL("image/png");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function downloadScoreCardImage() {
+      const domImg = document.getElementById("scoreCardAvatarImg");
+      if (domImg && domImg.complete && domImg.naturalWidth > 0) {
+        try {
+          renderScoreCardCanvas(domImg);
+          return;
+        } catch (e) {
+          // Fall through if canvas export fails under file:// origin
+        }
+      }
+
+      const loader = new Image();
+      loader.onload = () => {
+        try {
+          renderScoreCardCanvas(loader);
+        } catch (e) {
+          renderScoreCardCanvas(null);
+        }
+      };
+      loader.onerror = () => renderScoreCardCanvas(null);
+      loader.src = AVATAR_SRC;
+    }
+
+    function decodeHtmlEntities(str) {
+      const textarea = document.createElement("textarea");
+      textarea.innerHTML = str;
+      return textarea.value;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    restoreQuizState();
+  </script>
+</body>
+</html>
